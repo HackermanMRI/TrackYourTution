@@ -1,0 +1,5 @@
+# Copy to .dev.vars (gitignored) or run `npm run hash-password -- --dev` to generate it.
+PASSWORD_HASH=pbkdf2$100000$<salt-b64>$<hash-b64>
+SESSION_SECRET=<64 random hex chars>
+# Local only: lets tests set "today" with the x-test-today header. Never set in production.
+ALLOW_TEST_CLOCK=1

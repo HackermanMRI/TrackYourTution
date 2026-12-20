@@ -1,0 +1,710 @@
+<!doctype html>
+<!--
+  Tuition history entry (PROJECT_PLAN §3.6, UI_PLAN §5.7).
+  Standalone: open this file directly in a browser. No server, no network requests.
+  Fill in one row per tutoring period → Done → Copy → TrackYourTution → Settings → Import history.
+  Entries are saved in this browser's localStorage so you can close the page and continue later.
+  Validation mirrors shared/csv.ts (validateHistory) so the app's import preview accepts the output.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'" />
+    <title>Tuition history · TrackYourTution</title>
+    <style>
+      :root {
+        --void: #07061a;
+        --violet: #7c5cff;
+        --cyan: #22d3ee;
+        --magenta: #f472b6;
+        --hi: #f5f3ff;
+        --lo: #bdbbd8;
+        --on-accent: #07061a;
+        --paid: #34d399;
+        --overdue: #ff7a8a;
+        --male: #60a5fa;
+        --female: #f9a8d4;
+        --frost: rgb(7 6 26 / 0.6);
+        --gradient-primary: linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
+        --gradient-female: linear-gradient(135deg, #f472b6 0%, #7c5cff 100%);
+        --gradient-mint: linear-gradient(135deg, #34d399 0%, #22d3ee 100%);
+        --ease-gentle: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Nirmala UI', 'Noto Sans Bengali', sans-serif;
+        --font-display: 'Sora', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Nirmala UI', sans-serif;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html { background: var(--void); color: var(--hi); font-family: var(--font); -webkit-text-size-adjust: 100%; }
+      body { margin: 0; min-height: 100dvh; line-height: 1.5; }
+      /* aurora: three soft blobs, static (no drift: this is a form page) */
+      body::before {
+        content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+        background:
+          radial-gradient(60vmax 50vmax at 10% 0%, rgb(124 92 255 / 0.38), transparent 60%),
+          radial-gradient(50vmax 45vmax at 100% 30%, rgb(34 211 238 / 0.22), transparent 60%),
+          radial-gradient(55vmax 45vmax at 30% 110%, rgb(244 114 182 / 0.2), transparent 60%),
+          var(--void);
+      }
+      main { max-width: 560px; margin: 0 auto; padding: max(24px, env(safe-area-inset-top)) 16px max(48px, env(safe-area-inset-bottom)); }
+      h1 { font-family: var(--font-display); font-size: 1.75rem; line-height: 2.125rem; margin: 8px 0 4px; letter-spacing: -0.01em; }
+      h2 { font-family: var(--font-display); font-size: 1.0625rem; margin: 0; }
+      .sub { color: var(--lo); margin: 0 0 20px; font-size: 0.9375rem; }
+      .frost {
+        position: relative; border-radius: 20px; padding: 16px;
+        background:
+          linear-gradient(180deg, rgb(255 255 255 / 0.07) 0%, rgb(255 255 255 / 0) 42%),
+          linear-gradient(rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.06)),
+          var(--frost);
+        box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 18px 40px -24px rgb(0 0 0 / 0.7);
+        margin-bottom: 16px;
+      }
+      .frost.editing { box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.18), inset 0 0 0 1px rgb(34 211 238 / 0.5), 0 0 32px -8px rgb(34 211 238 / 0.35); }
+      .pulse { animation: mint-pulse 900ms var(--ease-gentle); }
+      @keyframes mint-pulse {
+        0% { box-shadow: inset 0 0 0 1px rgb(52 211 153 / 0.9), 0 0 0 0 rgb(52 211 153 / 0.55); }
+        100% { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 0 0 22px rgb(52 211 153 / 0); }
+      }
+      .field { margin-bottom: 14px; }
+      .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+      .row2 > * { min-width: 0; }
+      label, .label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 6px; }
+      .opt { color: var(--lo); font-weight: 400; }
+      input, textarea {
+        width: 100%; min-width: 0; min-height: 48px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgb(255 255 255 / 0.14);
+        background: rgb(255 255 255 / 0.06); color: var(--hi); font: inherit; font-size: 1rem; color-scheme: dark;
+        transition: border-color 160ms;
+      }
+      textarea { resize: vertical; }
+      input:focus, textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgb(34 211 238 / 0.2); }
+      input[aria-invalid='true'] { border-color: var(--overdue); }
+      .err { color: var(--overdue); font-size: 0.8125rem; margin-top: 4px; min-height: 0; }
+      .err:empty { display: none; }
+      .help { color: var(--lo); font-size: 0.8125rem; margin-top: 4px; }
+      :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+      /* segmented gender control with a sliding pill */
+      .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 999px; background: rgb(255 255 255 / 0.06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+      .seg-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--gradient-primary); transition: transform 320ms var(--ease-snappy), background 320ms; }
+      .seg[data-value='female'] .seg-pill { transform: translateX(100%); background: var(--gradient-female); }
+      .seg[data-value=''] .seg-pill { opacity: 0; }
+      .seg button { position: relative; z-index: 1; min-height: 40px; border: 0; background: none; color: var(--lo); font: inherit; font-weight: 600; font-size: 0.9375rem; border-radius: 999px; cursor: pointer; transition: color 200ms; }
+      .seg button[aria-checked='true'] { color: var(--on-accent); }
+
+      /* month chips */
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip {
+        min-height: 36px; padding: 6px 10px; border-radius: 12px; border: 0; font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+        background: rgb(52 211 153 / 0.14); color: var(--paid); box-shadow: inset 0 0 0 1px rgb(52 211 153 / 0.35);
+        transition: background 200ms, color 200ms, transform 200ms var(--ease-snappy);
+      }
+      .chip[aria-pressed='true'] { background: rgb(255 122 138 / 0.18); color: var(--overdue); box-shadow: inset 0 0 0 1px rgb(255 122 138 / 0.5); transform: scale(1.04); }
+      .chip .year { opacity: 0.7; font-weight: 500; }
+
+      /* buttons */
+      .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 0; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; transition: transform 140ms var(--ease-snappy), opacity 160ms; }
+      .btn:active { transform: scale(0.97); }
+      .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+      .btn-primary { color: var(--on-accent); background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 55%), var(--gradient-primary); }
+      .btn-mint { color: var(--on-accent); background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0) 55%), var(--gradient-mint); }
+      .btn-ghost { color: var(--hi); background: rgb(255 255 255 / 0.08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+      .btn-danger { color: var(--on-accent); background: var(--overdue); }
+      .btn-small { min-height: 40px; padding: 0 14px; font-size: 0.875rem; }
+      .btn-link { min-height: 44px; padding: 0 10px; background: none; color: var(--lo); font-weight: 600; font-size: 0.875rem; border: 0; cursor: pointer; border-radius: 10px; font-family: inherit; }
+      .btn-link:hover { color: var(--hi); }
+      .btn-link.danger { color: var(--overdue); }
+      .block { width: 100%; }
+      .actions { display: flex; gap: 10px; }
+      .actions > * { flex: 1; }
+
+      /* stats */
+      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+      .stat { padding: 12px; margin: 0; }
+      .stat b { display: block; font-family: var(--font-display); font-size: 1.25rem; font-variant-numeric: tabular-nums; line-height: 1.6rem; overflow-wrap: anywhere; }
+      .stat span { color: var(--lo); font-size: 0.8125rem; }
+
+      /* entries */
+      .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+      .entries { list-style: none; margin: 0; padding: 0; }
+      .entry { padding: 12px 0; border-top: 1px solid rgb(255 255 255 / 0.06); }
+      .entry:first-child { border-top: 0; }
+      .entry.rise { animation: rise 520ms var(--ease-snappy); }
+      @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(0.97); } to { opacity: 1; transform: none; } }
+      .entry-top { display: flex; justify-content: space-between; gap: 10px; }
+      .entry-name { font-weight: 700; }
+      .g-male { color: var(--male); }
+      .g-female { color: var(--female); }
+      .meta { color: var(--lo); font-size: 0.8125rem; }
+      .money { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .unpaid-note { color: var(--overdue); font-size: 0.8125rem; }
+      .entry-actions { display: flex; flex-wrap: wrap; margin: 4px -10px -6px; }
+      .empty { color: var(--lo); text-align: center; padding: 16px 0 8px; margin: 0; }
+
+      /* CSV */
+      #csvCard { animation: slide-in 480ms var(--ease-gentle); }
+      @keyframes slide-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+      #csvOut { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: 0.8125rem; min-height: 160px; margin: 10px 0 12px; white-space: pre; }
+
+      /* toast */
+      #toast {
+        position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translate(-50%, 140%);
+        display: flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); padding: 10px 10px 10px 16px; border-radius: 16px;
+        background: rgb(26 24 51 / 0.96); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 18px 40px -16px rgb(0 0 0 / 0.8);
+        transition: transform 360ms var(--ease-snappy); z-index: 10;
+      }
+      #toast.show { transform: translate(-50%, 0); }
+      #toast button:empty { display: none; }
+
+      dialog { border: 0; border-radius: 24px; padding: 20px; max-width: min(360px, calc(100% - 32px)); color: var(--hi); background: rgb(26 24 51 / 0.98); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 30px 60px -20px rgb(0 0 0 / 0.9); }
+      dialog::backdrop { background: rgb(7 6 26 / 0.7); }
+      dialog p { color: var(--lo); margin: 8px 0 18px; }
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+        html { scroll-behavior: auto; }
+      }
+      @media (forced-colors: active) { .frost, .chip, .seg { border: 1px solid CanvasText; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Tuition history</h1>
+      <p class="sub">One row per tutoring period. When you're done, copy the CSV into TrackYourTution → Settings → Import history.</p>
+
+      <form id="form" class="frost" novalidate aria-labelledby="formTitle">
+        <div class="head"><h2 id="formTitle">Add a period</h2></div>
+
+        <div class="field">
+          <label for="name">Student name</label>
+          <input id="name" name="name" autocomplete="off" maxlength="80" required aria-describedby="name-err" />
+          <div class="err" id="name-err" role="alert"></div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="class_range">Class <span class="opt">(optional)</span></label>
+            <input id="class_range" name="class_range" maxlength="40" placeholder="Class 6–7" autocomplete="off" />
+          </div>
+          <div class="field">
+            <span class="label" id="gender-label">Gender</span>
+            <div class="seg" id="gender" role="radiogroup" aria-labelledby="gender-label" aria-describedby="gender-err" data-value="">
+              <span class="seg-pill" aria-hidden="true"></span>
+              <button type="button" role="radio" aria-checked="false" data-v="male" tabindex="0">Male</button>
+              <button type="button" role="radio" aria-checked="false" data-v="female" tabindex="-1">Female</button>
+            </div>
+            <div class="err" id="gender-err" role="alert"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="address">Address <span class="opt">(optional, tells apart students with the same name)</span></label>
+          <input id="address" name="address" maxlength="200" autocomplete="off" />
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="from">From month</label>
+            <input id="from" name="from" type="month" min="2000-01" placeholder="YYYY-MM" required aria-describedby="from-err" />
+            <div class="err" id="from-err" role="alert"></div>
+          </div>
+          <div class="field">
+            <label for="to">To month <span class="opt">(included)</span></label>
+            <input id="to" name="to" type="month" min="2000-01" placeholder="YYYY-MM" required aria-describedby="to-err" />
+            <div class="err" id="to-err" role="alert"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="salary">Monthly salary (৳)</label>
+          <input id="salary" name="salary" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required aria-describedby="salary-err" />
+          <div class="err" id="salary-err" role="alert"></div>
+        </div>
+        <div class="field" id="monthsField" hidden>
+          <span class="label" id="months-label">Months not paid <span class="opt">(tap to mark)</span></span>
+          <div class="chips" id="chips" role="group" aria-labelledby="months-label"></div>
+          <div class="help" id="monthsHelp"></div>
+        </div>
+        <div class="field">
+          <label for="note">Note <span class="opt">(optional)</span></label>
+          <input id="note" name="note" maxlength="200" autocomplete="off" />
+        </div>
+        <div class="err" id="form-err" role="alert" style="margin-bottom: 10px"></div>
+        <div class="actions" id="addActions">
+          <button type="submit" class="btn btn-primary" id="submitBtn">Add period</button>
+        </div>
+        <div class="actions" id="editActions" hidden style="margin-top: 0">
+          <button type="button" class="btn btn-ghost" id="cancelEdit">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save changes</button>
+        </div>
+      </form>
+
+      <section class="stats" aria-label="Totals">
+        <div class="frost stat"><b id="statStudents">0</b><span>students</span></div>
+        <div class="frost stat"><b id="statPeriods">0</b><span>periods</span></div>
+        <div class="frost stat"><b id="statIncome">৳0</b><span>income</span></div>
+      </section>
+
+      <section class="frost" aria-labelledby="listTitle">
+        <div class="head">
+          <h2 id="listTitle">Added periods</h2>
+          <button type="button" class="btn-link danger" id="clearAll" hidden>Clear all</button>
+        </div>
+        <ul class="entries" id="entries"></ul>
+        <p class="empty" id="empty">Nothing added yet. Entries are saved in this browser as you go.</p>
+        <button type="button" class="btn btn-mint block" id="doneBtn" style="margin-top: 12px" hidden>Done · make CSV</button>
+      </section>
+
+      <section class="frost" id="csvCard" hidden aria-labelledby="csvTitle">
+        <h2 id="csvTitle">CSV for Import history</h2>
+        <label for="csvOut" class="sr-only">CSV text</label>
+        <textarea id="csvOut" readonly rows="8" spellcheck="false"></textarea>
+        <div class="actions">
+          <button type="button" class="btn btn-ghost" id="downloadBtn">Download .csv</button>
+          <button type="button" class="btn btn-primary" id="copyBtn">Copy</button>
+        </div>
+        <p class="help">Paste it at Settings → Import history. The preview there checks everything again before anything is saved.</p>
+      </section>
+    </main>
+
+    <div id="toast" role="status" aria-live="polite" aria-atomic="true"><span id="toastMsg"></span><button type="button" class="btn btn-ghost btn-small" id="toastAction"></button></div>
+
+    <dialog id="confirmClear" aria-labelledby="clearTitle">
+      <h2 id="clearTitle">Clear all entries?</h2>
+      <p id="clearText">This removes every period from this page and from this browser's storage.</p>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" id="clearCancel" autofocus>Cancel</button>
+        <button type="button" class="btn btn-danger" id="clearOk">Clear all</button>
+      </div>
+    </dialog>
+
+    <script>
+      'use strict';
+      const STORE = 'tyt-history-entries-v1';
+      const MAX_SALARY = 1000000;
+      const MONTH_RE = /^(\d{4})-(\d{2})$/;
+      const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const $ = (id) => document.getElementById(id);
+      const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // ── dates (Asia/Dhaka is UTC+6, no DST) ──
+      const currentMonth = () => new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 7);
+      const isValidMonth = (s) => {
+        const m = MONTH_RE.exec(s);
+        if (!m) return false;
+        const y = +m[1], mo = +m[2];
+        return y >= 2000 && y <= 2100 && mo >= 1 && mo <= 12;
+      };
+      const addMonths = (s, n) => {
+        const [y, m] = s.split('-').map(Number);
+        const t = y * 12 + (m - 1) + n;
+        return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`;
+      };
+      const monthRange = (a, b) => {
+        const out = [];
+        for (let m = a; m <= b && out.length < 1300; m = addMonths(m, 1)) out.push(m);
+        return out;
+      };
+      const label = (s) => `${MONTHS[+s.slice(5) - 1]} ${s.slice(0, 4)}`;
+      const money = (n) => `৳${Math.round(n).toLocaleString('en-US')}`;
+      const key = (e) => `${e.name.trim().toLowerCase()}|${(e.address || '').trim().toLowerCase()}`;
+      const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+      // ── state ──
+      let entries = load();
+      let editingId = null;
+      let gender = '';
+      let unpaid = new Set();
+
+      function load() {
+        try {
+          const v = JSON.parse(localStorage.getItem(STORE) || '[]');
+          return Array.isArray(v) ? v.filter((e) => e && typeof e.name === 'string' && isValidMonth(e.from) && isValidMonth(e.to)) : [];
+        } catch {
+          return [];
+        }
+      }
+      function save() {
+        try {
+          localStorage.setItem(STORE, JSON.stringify(entries));
+        } catch {
+          toast('Couldn’t save in this browser. Copy the CSV before closing the page.');
+        }
+      }
+
+      // ── gender segmented control (radio group keyboard pattern) ──
+      const seg = $('gender');
+      function setGender(v, focus) {
+        gender = v;
+        seg.dataset.value = v;
+        seg.querySelectorAll('button').forEach((b) => {
+          const on = b.dataset.v === v;
+          b.setAttribute('aria-checked', String(on));
+          b.tabIndex = on || (!v && b.dataset.v === 'male') ? 0 : -1;
+          if (on && focus) b.focus();
+        });
+        if (v) fieldError('gender', '');
+      }
+      seg.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (b) setGender(b.dataset.v);
+      });
+      seg.addEventListener('keydown', (e) => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+        e.preventDefault();
+        setGender(gender === 'male' ? 'female' : 'male', true);
+      });
+
+      // ── month chips ──
+      function renderChips() {
+        const from = $('from').value, to = $('to').value;
+        const ok = isValidMonth(from) && isValidMonth(to) && to >= from;
+        $('monthsField').hidden = !ok;
+        const box = $('chips');
+        box.replaceChildren();
+        if (!ok) return;
+        const range = monthRange(from, to);
+        unpaid = new Set([...unpaid].filter((m) => m >= from && m <= to));
+        for (const m of range) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip';
+          b.dataset.m = m;
+          b.setAttribute('aria-pressed', String(unpaid.has(m)));
+          b.setAttribute('aria-label', `${label(m)}, ${unpaid.has(m) ? 'not paid' : 'paid'}`);
+          const mon = document.createElement('span');
+          mon.textContent = MONTHS[+m.slice(5) - 1] + ' ';
+          const yr = document.createElement('span');
+          yr.className = 'year';
+          yr.textContent = "'" + m.slice(2, 4);
+          b.append(mon, yr);
+          box.append(b);
+        }
+        updateMonthsHelp(range.length);
+      }
+      function updateMonthsHelp(total) {
+        const n = unpaid.size;
+        $('monthsHelp').textContent = `${total} ${total === 1 ? 'month' : 'months'}${n ? ` · ${n} not paid` : ' · all paid'}`;
+      }
+      $('chips').addEventListener('click', (e) => {
+        const b = e.target.closest('.chip');
+        if (!b) return;
+        const m = b.dataset.m;
+        unpaid.has(m) ? unpaid.delete(m) : unpaid.add(m);
+        b.setAttribute('aria-pressed', String(unpaid.has(m)));
+        b.setAttribute('aria-label', `${label(m)}, ${unpaid.has(m) ? 'not paid' : 'paid'}`);
+        updateMonthsHelp($('chips').children.length);
+      });
+      for (const id of ['from', 'to']) {
+        $(id).addEventListener('change', renderChips);
+        $(id).addEventListener('input', renderChips);
+      }
+
+      // ── validation (mirrors shared/csv.ts) ──
+      function fieldError(id, msg) {
+        const el = $(`${id}-err`);
+        if (el) el.textContent = msg;
+        const input = id === 'gender' ? seg : $(id);
+        if (input) input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      }
+      function readForm() {
+        return {
+          name: $('name').value.trim(),
+          class_range: $('class_range').value.trim(),
+          gender,
+          address: $('address').value.trim(),
+          from: $('from').value.trim(),
+          to: $('to').value.trim(),
+          salary: $('salary').value.trim().replace(/[,\s৳]/g, ''),
+          unpaid: [...unpaid].sort(),
+          note: $('note').value.trim(),
+        };
+      }
+      function validate(e) {
+        const errs = {};
+        if (!e.name) errs.name = 'Enter the student’s name';
+        if (e.gender !== 'male' && e.gender !== 'female') errs.gender = 'Choose Male or Female';
+        if (!isValidMonth(e.from)) errs.from = 'Pick a month (YYYY-MM, from 2000)';
+        if (!isValidMonth(e.to)) errs.to = 'Pick a month (YYYY-MM, from 2000)';
+        if (!errs.from && !errs.to) {
+          if (e.to < e.from) errs.to = 'Must be the same as or after the from month';
+          else if (e.to >= currentMonth()) errs.to = `History must end before ${label(currentMonth())}; add current tuitions in the app`;
+        }
+        if (!/^\d+$/.test(e.salary) || +e.salary > MAX_SALARY) errs.salary = 'A whole number of taka, up to 1,000,000';
+        if (!errs.name && !errs.from && !errs.to) {
+          const clash = entries.find((x) => x.id !== editingId && key(x) === key(e) && x.from <= e.to && e.from <= x.to);
+          if (clash) errs.form = `Overlaps ${clash.name}’s ${label(clash.from)} – ${label(clash.to)} period (same name and address). Use months that don’t overlap.`;
+        }
+        return errs;
+      }
+
+      // ── add / edit ──
+      $('form').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const e = readForm();
+        const errs = validate(e);
+        for (const f of ['name', 'gender', 'from', 'to', 'salary', 'form']) fieldError(f, errs[f] || '');
+        const first = ['name', 'gender', 'from', 'to', 'salary'].find((f) => errs[f]);
+        if (first) {
+          (first === 'gender' ? seg.querySelector('button') : $(first)).focus();
+          return;
+        }
+        if (errs.form) return;
+        const entry = { id: editingId || uid(), name: e.name, class_range: e.class_range, gender: e.gender, address: e.address, from: e.from, to: e.to, salary: +e.salary, unpaid: e.unpaid, note: e.note };
+        let added;
+        if (editingId) {
+          entries = entries.map((x) => (x.id === editingId ? entry : x));
+          toast(`${entry.name}’s period updated`);
+        } else {
+          entries.push(entry);
+          added = entry.id;
+          toast(`${entry.name} · ${label(entry.from)} – ${label(entry.to)} added`);
+        }
+        save();
+        resetForm();
+        pulse($('form'));
+        render(added);
+        $('csvCard').hidden = true;
+      });
+
+      function resetForm(keepStudent) {
+        editingId = null;
+        $('form').classList.remove('editing');
+        $('formTitle').textContent = 'Add a period';
+        $('addActions').hidden = false;
+        $('editActions').hidden = true;
+        if (!keepStudent) {
+          for (const id of ['name', 'class_range', 'address']) $(id).value = '';
+          setGender('');
+        }
+        for (const id of ['from', 'to', 'salary', 'note']) $(id).value = '';
+        for (const f of ['name', 'gender', 'from', 'to', 'salary', 'form']) fieldError(f, '');
+        unpaid = new Set();
+        renderChips();
+      }
+      $('cancelEdit').addEventListener('click', () => resetForm());
+
+      function fillStudent(e) {
+        $('name').value = e.name;
+        $('class_range').value = e.class_range || '';
+        $('address').value = e.address || '';
+        setGender(e.gender);
+      }
+      function startEdit(id) {
+        const e = entries.find((x) => x.id === id);
+        if (!e) return;
+        resetForm();
+        editingId = id;
+        fillStudent(e);
+        $('from').value = e.from;
+        $('to').value = e.to;
+        $('salary').value = String(e.salary);
+        $('note').value = e.note || '';
+        unpaid = new Set(e.unpaid);
+        renderChips();
+        $('form').classList.add('editing');
+        $('formTitle').textContent = `Edit ${e.name}’s period`;
+        $('addActions').hidden = true;
+        $('editActions').hidden = false;
+        toForm('from');
+      }
+      function addAnother(id) {
+        const e = entries.find((x) => x.id === id);
+        if (!e) return;
+        resetForm();
+        fillStudent(e);
+        // the next period usually starts after the latest one for this student
+        const last = entries.filter((x) => key(x) === key(e)).reduce((a, x) => (x.to > a ? x.to : a), e.to);
+        const next = addMonths(last, 1);
+        if (next < currentMonth()) $('from').value = next;
+        $('salary').value = String(e.salary);
+        renderChips();
+        toForm($('from').value ? 'to' : 'from');
+      }
+      function toForm(focusId) {
+        $('form').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+        setTimeout(() => $(focusId).focus({ preventScroll: true }), reduced() ? 0 : 350);
+      }
+      function removeEntry(id) {
+        const i = entries.findIndex((x) => x.id === id);
+        if (i < 0) return;
+        const [gone] = entries.splice(i, 1);
+        if (editingId === id) resetForm();
+        save();
+        render();
+        $('csvCard').hidden = true;
+        toast(`${gone.name}’s ${label(gone.from)} – ${label(gone.to)} deleted`, 'Undo', () => {
+          entries.splice(Math.min(i, entries.length), 0, gone);
+          save();
+          render(gone.id);
+        });
+      }
+
+      // ── list + totals ──
+      const paidMonths = (e) => monthRange(e.from, e.to).length - e.unpaid.length;
+      function render(risingId) {
+        const list = $('entries');
+        list.replaceChildren();
+        const sorted = [...entries].sort((a, b) => a.name.localeCompare(b.name) || a.from.localeCompare(b.from));
+        for (const e of sorted) {
+          const li = document.createElement('li');
+          li.className = 'entry' + (e.id === risingId ? ' rise' : '');
+          const top = document.createElement('div');
+          top.className = 'entry-top';
+          const left = document.createElement('div');
+          const name = document.createElement('div');
+          name.className = 'entry-name';
+          name.textContent = e.name + ' ';
+          const g = document.createElement('span');
+          g.className = e.gender === 'male' ? 'g-male' : 'g-female';
+          g.textContent = e.gender === 'male' ? '♂' : '♀';
+          g.setAttribute('aria-label', e.gender);
+          name.append(g);
+          const meta = document.createElement('div');
+          meta.className = 'meta';
+          meta.textContent = [e.class_range, e.address].filter(Boolean).join(' · ') || '—';
+          const range = document.createElement('div');
+          range.className = 'meta';
+          const n = monthRange(e.from, e.to).length;
+          range.textContent = `${label(e.from)} – ${label(e.to)} · ${n} ${n === 1 ? 'month' : 'months'} · ${money(e.salary)}/month`;
+          left.append(name, meta, range);
+          if (e.unpaid.length) {
+            const u = document.createElement('div');
+            u.className = 'unpaid-note';
+            u.textContent = `${e.unpaid.length} not paid: ${e.unpaid.map(label).join(', ')}`;
+            left.append(u);
+          }
+          if (e.note) {
+            const note = document.createElement('div');
+            note.className = 'meta';
+            note.textContent = `“${e.note}”`;
+            left.append(note);
+          }
+          const amt = document.createElement('div');
+          amt.className = 'money';
+          amt.textContent = money(e.salary * paidMonths(e));
+          top.append(left, amt);
+          const actions = document.createElement('div');
+          actions.className = 'entry-actions';
+          for (const [text, fn, cls] of [['Edit', startEdit, ''], ['Add another period', addAnother, ''], ['Delete', removeEntry, 'danger']]) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn-link ' + cls;
+            b.textContent = text;
+            b.setAttribute('aria-label', `${text} ${e.name} ${label(e.from)} – ${label(e.to)}`);
+            b.addEventListener('click', () => fn(e.id));
+            actions.append(b);
+          }
+          li.append(top, actions);
+          list.append(li);
+        }
+        $('empty').hidden = entries.length > 0;
+        $('clearAll').hidden = entries.length === 0;
+        $('doneBtn').hidden = entries.length === 0;
+        $('listTitle').textContent = entries.length ? `Added periods (${entries.length})` : 'Added periods';
+        $('statStudents').textContent = String(new Set(entries.map(key)).size);
+        $('statPeriods').textContent = String(entries.length);
+        $('statIncome').textContent = money(entries.reduce((s, e) => s + e.salary * paidMonths(e), 0));
+      }
+      function pulse(el) {
+        if (reduced()) return;
+        el.classList.remove('pulse');
+        void el.offsetWidth;
+        el.classList.add('pulse');
+      }
+
+      // ── CSV ──
+      const COLUMNS = ['name', 'class_range', 'gender', 'address', 'from_month', 'to_month', 'monthly_salary', 'unpaid_months', 'note'];
+      const cell = (v) => {
+        const s = String(v ?? '');
+        return /[",\r\n]/.test(s) || /^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      function makeCsv() {
+        const rows = [...entries]
+          .sort((a, b) => a.name.localeCompare(b.name) || a.from.localeCompare(b.from))
+          .map((e) => [e.name, e.class_range, e.gender, e.address, e.from, e.to, e.salary, e.unpaid.join(';'), e.note].map(cell).join(','));
+        return [COLUMNS.join(','), ...rows].join('\n') + '\n';
+      }
+      $('doneBtn').addEventListener('click', () => {
+        // re-check stored entries (e.g. a period that has since run into the current month)
+        const stale = entries.filter((e) => e.to >= currentMonth());
+        if (stale.length) {
+          toast(`${stale[0].name}’s period now runs into ${label(currentMonth())}. Edit it first.`);
+          startEdit(stale[0].id);
+          return;
+        }
+        $('csvOut').value = makeCsv();
+        const card = $('csvCard');
+        card.hidden = false;
+        card.style.animation = 'none';
+        void card.offsetWidth;
+        card.style.animation = '';
+        card.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+      });
+      $('copyBtn').addEventListener('click', async () => {
+        const text = $('csvOut').value;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          $('csvOut').select();
+          document.execCommand('copy');
+        }
+        toast(`Copied ${entries.length} ${entries.length === 1 ? 'row' : 'rows'}. Paste it at Settings → Import history`);
+      });
+      $('downloadBtn').addEventListener('click', () => {
+        const blob = new Blob(['\ufeff' + $('csvOut').value], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `tuition-history-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+
+      // ── clear all ──
+      const dlg = $('confirmClear');
+      $('clearAll').addEventListener('click', () => {
+        $('clearText').textContent = `This removes all ${entries.length} ${entries.length === 1 ? 'period' : 'periods'} from this page and from this browser's storage. Copy the CSV first if you need it.`;
+        dlg.showModal();
+      });
+      $('clearCancel').addEventListener('click', () => dlg.close());
+      $('clearOk').addEventListener('click', () => {
+        entries = [];
+        save();
+        resetForm();
+        render();
+        $('csvCard').hidden = true;
+        dlg.close();
+        toast('All entries cleared');
+      });
+
+      // ── toast ──
+      let toastTimer;
+      function toast(msg, actionText, action) {
+        const t = $('toast');
+        $('toastMsg').textContent = msg;
+        const btn = $('toastAction');
+        btn.textContent = actionText || '';
+        btn.onclick = action
+          ? () => {
+              action();
+              t.classList.remove('show');
+            }
+          : null;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), action ? 6000 : 3500);
+      }
+
+      // month inputs fall back to text where type=month isn't supported (desktop Safari, Firefox < 2023)
+      for (const id of ['from', 'to']) {
+        const el = $(id);
+        if (el.type !== 'month') {
+          el.setAttribute('pattern', '\\d{4}-\\d{2}');
+          el.setAttribute('inputmode', 'numeric');
+        }
+        el.max = addMonths(currentMonth(), -1);
+      }
+
+      setGender('');
+      render();
+    </script>
+  </body>
+</html>

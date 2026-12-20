@@ -1,0 +1,116 @@
+/* One-glyph ৳ font (scripts/build-taka-font.mjs). Only U+09F3 maps to it. */
+@font-face {
+  font-family: 'Taka';
+  src: url('/fonts/taka-600.woff2') format('woff2');
+  font-weight: 100 600;
+  font-display: swap;
+  unicode-range: U+09F3;
+}
+@font-face {
+  font-family: 'Taka';
+  src: url('/fonts/taka-700.woff2') format('woff2');
+  font-weight: 700 900;
+  font-display: swap;
+  unicode-range: U+09F3;
+}
+
+html {
+  background: var(--color-void);
+  color: var(--color-hi);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+html,
+body,
+#root {
+  min-height: 100dvh;
+}
+
+body {
+  margin: 0;
+  overscroll-behavior-y: contain; /* our pull-to-refresh, not the browser's */
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+/* Tabular figures everywhere numbers move */
+.num {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Visible cyan focus ring for keyboard users only */
+:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+::selection {
+  background: rgb(124 92 255 / 0.45);
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Rows with long-press: no iOS callout or text selection */
+.no-callout {
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+/* Reduce motion: no CSS loops at all */
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] *::before,
+:root[data-motion='reduced'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}

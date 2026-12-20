@@ -1,0 +1,101 @@
+{
+  "$comment": "Liquid Glass surface spec (apple-liquid-glass-design workflow step 1). Route: web CSS backdrop-filter; SVG displacement refraction on the tab bar in Chromium only. Budget: at most 3 backdrop-filter surfaces on screen at once.",
+  "route": "web-css",
+  "blur_px": {
+    "full": 12,
+    "lite": 8
+  },
+  "surfaces": [
+    {
+      "id": "tab-bar",
+      "layer": "control",
+      "material": "glass",
+      "variant": "regular",
+      "tint": "droplet only (selected tab)",
+      "refraction": "chromium-only",
+      "shape": "capsule",
+      "always_on_screen": true
+    },
+    {
+      "id": "top-bar",
+      "layer": "control",
+      "material": "glass",
+      "variant": "regular",
+      "tint": "none",
+      "shape": "full-bleed, soft scroll-edge fade below",
+      "always_on_screen": true
+    },
+    {
+      "id": "income-pill",
+      "layer": "control",
+      "material": "glass",
+      "variant": "regular",
+      "parent": "top-bar",
+      "note": "sits on the top bar, so it is a FILL (not a second glass layer)"
+    },
+    {
+      "id": "bottom-sheet",
+      "layer": "control",
+      "material": "glass",
+      "variant": "regular",
+      "shape": "28px top corners",
+      "note": "while open, the top bar and tab bar stop sampling (html[data-overlay=open] .glass-under → solid fill), so the sheet is the only live glass; controls inside use fills"
+    },
+    {
+      "id": "dialog",
+      "layer": "control",
+      "material": "glass",
+      "variant": "regular",
+      "shape": "28px",
+      "note": "sheets and dialogs never open together"
+    },
+    {
+      "id": "month-wheel",
+      "layer": "control",
+      "material": "glass",
+      "variant": "regular",
+      "shape": "capsule",
+      "note": "third surface on Students/Salary (top bar + tab bar + wheel)"
+    },
+    {
+      "id": "cards",
+      "layer": "content",
+      "material": "faked-frost",
+      "note": "rgba(7,6,26,.60) + 6% white + static top gradient + 1px highlight; no backdrop-filter"
+    },
+    {
+      "id": "row-buttons-chips",
+      "layer": "content",
+      "material": "faked-shine",
+      "note": "gradient fill, 1px top highlight, specular streak, light sweep; no backdrop-filter"
+    }
+  ],
+  "fallbacks": {
+    "no_backdrop_filter_support": "solid #1A1833 @ 92%",
+    "reduce_transparency": "solid #1A1833 @ 92% (OS setting where exposed, plus in-app switch)",
+    "increase_contrast": "solid surfaces, 1px white @ 40% border, secondary text becomes text-hi",
+    "reduce_motion": "no droplet stretch, no aurora drift, 150 ms fades"
+  },
+  "overlay_rule": "While a sheet or dialog is open (html[data-overlay=open]) every .glass-under surface (top bar, tab bar, month wheel) drops its backdrop-filter for a solid fill; they are behind the dimmed, blurred scrim, so the live surfaces are only the scrim and the sheet/dialog (2).",
+  "budget_by_screen": {
+    "home": [
+      "top-bar",
+      "tab-bar",
+      "income-pill (fill on top bar)"
+    ],
+    "students": [
+      "top-bar",
+      "tab-bar",
+      "month-wheel"
+    ],
+    "salary": [
+      "top-bar",
+      "tab-bar",
+      "month-wheel"
+    ],
+    "any + sheet/dialog": [
+      "scrim blur",
+      "sheet/dialog"
+    ]
+  }
+}

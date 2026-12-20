@@ -1,0 +1,76 @@
+/*
+ * Aurora Glass design tokens (UI_PLAN §1–2). Single source of truth: Tailwind v4 turns every
+ * `--color-*`, `--font-*`, `--text-*`, `--radius-*` here into utilities (bg-void, text-lo, rounded-card…)
+ * and they are plain CSS custom properties for the hand-written component layer.
+ * Hex values are kept as approved: the contrast figures in UI_PLAN §2 were measured on them.
+ */
+@theme {
+  /* Surfaces and accents */
+  --color-void: #07061a;
+  --color-violet: #7c5cff;
+  --color-cyan: #22d3ee;
+  --color-magenta: #f472b6;
+  --color-glass-fill: rgb(255 255 255 / 0.08);
+  --color-glass-stroke: rgb(255 255 255 / 0.18);
+  --color-glass-solid: rgb(26 24 51 / 0.92); /* #1A1833 @ 92%: no-blur / reduced-transparency fallback */
+  --color-frost: rgb(7 6 26 / 0.6);
+
+  /* Text */
+  --color-hi: #f5f3ff; /* 18:1 on bg, ≥10.7:1 on frost */
+  --color-lo: #bdbbd8; /* ≥6.3:1 on frost over the brightest aurora */
+  --color-on-accent: #07061a; /* text on gradient / mint / amber buttons (≥4.6:1) */
+
+  /* Status (never colour alone: always with an icon and a label) */
+  --color-paid: #34d399;
+  --color-due: #fbbf24;
+  --color-overdue: #ff7a8a;
+  --color-upcoming: #a9a8c4;
+  --color-partial: #fbbf24;
+  --color-male: #60a5fa;
+  --color-female: #f9a8d4;
+  --color-gold: #ffd36e;
+
+  /* Type: Sora for headings/numbers, Inter for body, a one-glyph ৳ font after both */
+  --font-display: 'Sora', 'Taka', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', 'Taka', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --text-hero: 2.75rem; /* 44px */
+  --text-hero--line-height: 3rem; /* 48px */
+  --text-h1: 1.75rem; /* 28px */
+  --text-h1--line-height: 2.125rem;
+  --text-h2: 1.25rem; /* 20px */
+  --text-h2--line-height: 1.625rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-caption: 0.8125rem; /* 13px */
+  --text-caption--line-height: 1.125rem;
+
+  /* Concentric corners: sheet 28 → card 20 → chip 12 (outer = inner + padding) */
+  --radius-sheet: 28px;
+  --radius-card: 20px;
+  --radius-row: 16px;
+  --radius-chip: 12px;
+
+  /* Motion (CSS side; springs live in src/ui/motion/presets.ts) */
+  --ease-gentle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+}
+
+:root {
+  --gradient-primary: linear-gradient(135deg, #7c5cff 0%, #22d3ee 100%);
+  --gradient-mint: linear-gradient(135deg, #34d399 0%, #22d3ee 100%);
+  --gradient-female: linear-gradient(135deg, #f472b6 0%, #7c5cff 100%);
+  --glass-blur: 12px;
+  --tabbar-h: 68px;
+  --topbar-h: 56px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --content-max: 480px;
+}
+
+/* Lite quality tier: lighter blur (UI_PLAN §3 quality tiers) */
+:root[data-quality='lite'] {
+  --glass-blur: 8px;
+}

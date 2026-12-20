@@ -1,0 +1,497 @@
+/* Reusable recipes used across pages. Layout and spacing stay in Tailwind utilities. */
+
+/* ── Buttons: dark on-accent text on gradient / mint / amber (white measures 1.8:1 on cyan) ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.125rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1;
+  white-space: nowrap;
+  border: 0;
+  transition:
+    transform 120ms var(--ease-gentle),
+    opacity 150ms;
+  touch-action: manipulation;
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.btn:disabled {
+  opacity: 0.45;
+}
+.btn-primary {
+  background: var(--gradient-primary);
+  color: var(--color-on-accent);
+}
+.btn-mint {
+  background: var(--gradient-mint);
+  color: var(--color-on-accent);
+}
+.btn-coral {
+  background: transparent;
+  color: var(--color-overdue);
+  box-shadow: inset 0 0 0 1.5px rgb(255 122 138 / 0.75);
+}
+.btn-ghost {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--color-hi);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+.btn-danger {
+  background: var(--color-overdue);
+  color: var(--color-on-accent);
+}
+.btn-block {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1rem;
+}
+.btn-sm {
+  /* compact text, full 44px touch height (mobile-ux audit) */
+  min-height: 44px;
+  padding: 0 0.875rem;
+  font-size: 0.875rem;
+}
+/* compact visible pill with a ≥44×44 tap area */
+.tap-44 {
+  position: relative;
+}
+.tap-44::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: transparent;
+  border: 0;
+  color: var(--color-lo);
+  transition: background-color 150ms, color 150ms;
+}
+.icon-btn:hover,
+.icon-btn:focus-visible {
+  background: rgb(255 255 255 / 0.08);
+  color: var(--color-hi);
+}
+
+/* ── Status chips (icon + label + colour) ── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 26px;
+  padding: 0 0.6rem;
+  border-radius: var(--radius-chip);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: rgb(255 255 255 / 0.07);
+}
+.chip-paid {
+  color: var(--color-paid);
+  background: rgb(52 211 153 / 0.12);
+}
+.chip-due,
+.chip-partial {
+  color: var(--color-due);
+  background: rgb(251 191 36 / 0.12);
+}
+.chip-overdue {
+  color: var(--color-overdue);
+  background: rgb(255 122 138 / 0.13);
+}
+.chip-upcoming {
+  color: var(--color-upcoming);
+}
+.chip-waived {
+  color: var(--color-upcoming);
+  background: rgb(169 168 196 / 0.12);
+}
+.chip-adjusted {
+  color: #c4b5fd;
+  background: rgb(124 92 255 / 0.18);
+}
+.chip-male {
+  color: var(--color-male);
+  background: rgb(96 165 250 / 0.12);
+}
+.chip-female {
+  color: var(--color-female);
+  background: rgb(249 168 212 / 0.12);
+}
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-overdue);
+  color: var(--color-on-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.badge-violet {
+  background: var(--color-violet);
+  color: #fff;
+}
+
+/* ── Form fields (16px text so iOS doesn't zoom on focus) ── */
+.field-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-lo);
+}
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 0.875rem;
+  border-radius: 14px;
+  font-size: 1rem;
+  background: rgb(255 255 255 / 0.07);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  color: var(--color-hi);
+  outline: none;
+  transition: border-color 150ms, background-color 150ms;
+}
+.input::placeholder {
+  color: rgb(189 187 216 / 0.6);
+}
+.input:focus {
+  border-color: var(--color-cyan);
+  background: rgb(255 255 255 / 0.09);
+}
+.input[aria-invalid='true'] {
+  border-color: var(--color-overdue);
+}
+textarea.input {
+  padding: 0.75rem 0.875rem;
+  min-height: 96px;
+  resize: vertical;
+}
+.field-error {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--color-overdue);
+}
+.field-help {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+  color: var(--color-lo);
+}
+
+/* ── Skeleton shimmer (same shape as content; no spinners) ── */
+.skeleton {
+  border-radius: 12px;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.05) 25%, rgb(255 255 255 / 0.11) 50%, rgb(255 255 255 / 0.05) 75%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* ── Row ── */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.625rem 0.25rem;
+}
+.row + .row {
+  border-top: 1px solid rgb(255 255 255 / 0.06);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--color-on-accent);
+  background: var(--gradient-primary);
+}
+.avatar.female {
+  background: var(--gradient-female);
+}
+
+/* ── Overdue dot (animation 7, CSS keyframes engine) ── */
+.overdue-dot {
+  position: relative;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-overdue);
+  box-shadow: 0 0 10px 2px rgb(255 122 138 / 0.55);
+}
+.overdue-dot.flashing {
+  animation: dot-flash var(--flash, 1.2s) ease-in-out infinite;
+}
+.overdue-dot.flashing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 rgb(255 122 138 / 0.7);
+  animation: dot-ring var(--flash, 1.2s) ease-out infinite;
+}
+@keyframes dot-flash {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes dot-ring {
+  from {
+    box-shadow: 0 0 0 0 rgb(255 122 138 / 0.7);
+  }
+  to {
+    box-shadow: 0 0 0 10px rgb(255 122 138 / 0);
+  }
+}
+.row-alarm {
+  box-shadow: inset 3px 0 0 0 rgb(255 122 138 / 0.65), -6px 0 18px -8px rgb(255 122 138 / 0.6);
+  border-radius: 12px;
+}
+
+/* gentle pulse for the last-day countdown */
+.needs-you {
+  box-shadow: inset 0 0 0 1px rgb(124 92 255 / 0.5), 0 0 24px -6px rgb(124 92 255 / 0.55);
+  border-radius: var(--radius-row);
+}
+.needs-you.last-day {
+  animation: glow-pulse 2.4s ease-in-out infinite;
+}
+@keyframes glow-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 1px rgb(255 122 138 / 0.45), 0 0 18px -8px rgb(255 122 138 / 0.4);
+  }
+  50% {
+    box-shadow: inset 0 0 0 1px rgb(255 122 138 / 0.7), 0 0 28px -4px rgb(255 122 138 / 0.6);
+  }
+}
+
+/* page scroller leaves room for the floating bars */
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: calc(var(--topbar-h) + var(--safe-top) + 8px) 16px calc(var(--tabbar-h) + var(--safe-bottom) + 32px);
+}
+
+/* ── Odometer (AnimatedNumber) ── */
+.odo {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.odo-row {
+  display: inline-flex;
+  align-items: baseline;
+}
+.odo-col {
+  display: inline-block;
+  height: 1.15em;
+  line-height: 1.15em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.2, 1.18, 0.4, 1);
+}
+.odo-strip > span {
+  display: block;
+  height: 1.15em;
+  text-align: center;
+}
+.odo-currency {
+  display: inline-block;
+  width: 0.72em; /* fixed column so digits stay aligned whatever font draws the ৳ */
+  text-align: left;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.odo-static {
+  display: inline-block;
+}
+.odo-instant .odo-strip {
+  transition: none !important;
+}
+.odo-up {
+  color: var(--color-gold);
+  text-shadow: 0 0 18px rgb(255 211 110 / 0.55);
+  transition: color 300ms, text-shadow 300ms;
+}
+.odo-down {
+  color: var(--color-overdue);
+  transition: color 300ms;
+}
+.odo {
+  transition: color 600ms var(--ease-gentle), text-shadow 600ms var(--ease-gentle);
+}
+
+/* ── Particle layer (pooled nodes; transform/opacity only) ── */
+.particle-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+}
+.p {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+}
+.p-spark {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 999px;
+  box-shadow: 0 0 8px 1px currentColor;
+}
+.p-confetti {
+  width: 8px;
+  height: 12px;
+  margin: -6px 0 0 -4px;
+  border-radius: 2px;
+}
+.p-ring {
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 999px;
+  border: 2px solid rgb(52 211 153 / 0.9);
+}
+.p-spirit {
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font: 700 11px/1 var(--font-display);
+  color: rgb(7 6 26 / 0.85);
+  background: radial-gradient(circle at 40% 35%, #fff6d6 0%, #ffd36e 38%, #34d399 75%, rgb(52 211 153 / 0) 100%);
+  box-shadow: 0 0 14px 4px rgb(255 211 110 / 0.55), 0 0 28px 8px rgb(52 211 153 / 0.25);
+}
+.p-wisp {
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgb(189 187 216 / 0.8), rgb(189 187 216 / 0));
+}
+.p-chip {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font: 700 15px/1 var(--font-display);
+  color: var(--color-on-accent);
+  background: var(--gradient-primary);
+  box-shadow: 0 0 20px rgb(124 92 255 / 0.6);
+}
+
+/* ambient loops (sweeps, dot flashing) pause during heavy sequences and in the background */
+:root[data-ambient='paused'] .shine.sweep::after,
+:root[data-ambient='paused'] .overdue-dot.flashing,
+:root[data-ambient='paused'] .overdue-dot.flashing::after,
+:root[data-ambient='paused'] .needs-you.last-day {
+  animation-play-state: paused;
+}
+
+/* ── Paid button (animation 6) ── */
+.paid-slot {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  align-items: center;
+  width: 76px;
+  height: 44px;
+}
+.paid-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gradient-primary);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  font-size: 0.875rem;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.paid-btn.overdue {
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.45),
+    0 0 0 2px rgb(255 122 138 / 0.75),
+    0 0 16px -2px rgb(255 122 138 / 0.65);
+}
+.paid-btn:disabled {
+  opacity: 0.45;
+}
+.paid-btn.is-circle {
+  width: 36px;
+  padding: 0;
+  background: rgb(7 6 26 / 0.85);
+  box-shadow: inset 0 0 0 2px var(--color-paid), 0 0 18px -4px rgb(52 211 153 / 0.7);
+}
+.paid-ripple {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.55);
+  pointer-events: none;
+}
+.paid-chip-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 30px;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--color-on-accent);
+  background: var(--gradient-mint);
+}

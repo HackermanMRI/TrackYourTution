@@ -1,0 +1,7 @@
+dist
+node_modules
+.wrangler
+docs
+coverage
+playwright-report
+worker/worker-configuration.d.ts
