@@ -31,24 +31,20 @@ It prints a `database_id`. Open `wrangler.jsonc` and replace the placeholder `00
 
 Secrets live in Cloudflare, never in a file.
 
-**Password.** Choose the password you'll unlock the app with (10+ characters; a long phrase is best). Make its hash:
+Choose the password you'll unlock the app with (10+ characters; a long phrase is best), then run:
 
 ```bash
-npm run hash-password
+npm run set-secrets
 ```
 
-It asks for the password twice (hidden) and prints a line starting with `pbkdf2$100000$`. Store that line as a secret (paste it when asked):
+It asks for the password twice (hidden), then stores two secrets in Cloudflare:
 
-```bash
-npx wrangler secret put PASSWORD_HASH
-```
+- `PASSWORD_HASH`: the PBKDF2 hash of your password (`pbkdf2$100000$…`).
+- `SESSION_SECRET`: a fresh random value used to key the lockout records.
 
-**Session secret.** A random value used to key the lockout records:
+Both values go to `wrangler secret put` through a pipe, so they never appear on screen, on a command line, or in shell history. If the Worker doesn't exist yet, Wrangler creates an empty one to hold them; step 4 replaces it with the app. It ends by listing the secret names it stored.
 
-```bash
-npm run hash-password -- --secret
-npx wrangler secret put SESSION_SECRET
-```
+> **Doing it by hand instead?** `npm run hash-password` prints the hash. Then run `npx wrangler secret put PASSWORD_HASH` exactly as written and paste the hash only at its `Enter a secret value:` prompt. Never put the hash on the command line: PowerShell reads each `$…` part as a variable and the command fails.
 
 Never set `ALLOW_TEST_CLOCK` in production. It exists only in your local `.dev.vars`, so tests can pick "today".
 
@@ -120,7 +116,7 @@ A rollback doesn't undo a database migration. Write migrations that add things, 
 
 ## Notes
 
-- **Signed out everywhere, or forgot the password?** Make a new hash with `npm run hash-password`, store it with `npx wrangler secret put PASSWORD_HASH`, then remove the in-app override:
+- **Signed out everywhere, or forgot the password?** Run `npm run set-secrets` with a new password, then remove the in-app override:
   ```bash
   npx wrangler d1 execute tracktuition --remote --command "DELETE FROM settings WHERE key = 'password_hash'"
   ```

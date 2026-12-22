@@ -1,6 +1,6 @@
 # TrackYourTution: Progress
 
-Current phase: **Deploy-ready.** Phases 1–7 are built and tested locally; Phase 8 is the owner's Cloudflare deploy (`docs/DEPLOY.md`).
+Current phase: **Live.** Deployed to Cloudflare on 2026-12-21 at https://track-your-tution.mrinmoylax01-ec2.workers.dev. Left: real-phone performance check and entering your real data.
 Last updated: 2026-12-21 (build complete)
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` skipped by decision
@@ -70,8 +70,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` skipped by
 - [x] PWA manifest, icons, service worker (shell only, never `/api`), update prompt, offline screen
 - [x] Production build: about 155 KB gzipped first load (budget 200 KB)
 - [x] Deploy guide (`docs/DEPLOY.md`)
-- [ ] Create the production D1 database and run migrations (owner)
-- [ ] Set secrets and deploy to Cloudflare (owner)
+- [x] Create the production D1 database and run migrations (owner)
+- [x] Set secrets and deploy to Cloudflare (owner)
 - [ ] Enter real students, import past records, first JSON backup (owner)
 
 ---
@@ -117,3 +117,4 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[-]` skipped by
   - **Bring back** did nothing when the auto-ended toast showed on the Students page
   - four label-in-name accessibility problems
 - **2026-12-21:** Documentation: README, ARCHITECTURE, API, TESTING, DEPLOY.
+- **2026-12-21:** Deployed (you ran each step). Added `npm run set-secrets`, which pipes the password hash and session secret to Wrangler, after PowerShell broke on the `$` signs in a hash typed on the command line. Live checks passed: security headers, `401` without a session, `403` for a foreign Origin, service worker and manifest served.

@@ -40,6 +40,7 @@ npm run db:seed:local
 | `npm run test:e2e` | Playwright mobile E2E + axe accessibility (see [docs/TESTING.md](docs/TESTING.md)) |
 | `npm run db:migrate:local` / `db:migrate:remote` | Apply `migrations/` to the local / production database |
 | `npm run db:seed:local` | Fill the local database with sample students (refuses non-localhost URLs) |
+| `npm run set-secrets` | Ask for the production password, then store `PASSWORD_HASH` and a new `SESSION_SECRET` in Cloudflare (values piped, never shown) |
 | `npm run hash-password` | Print a PBKDF2 hash for the production password (`-- --dev` for `.dev.vars`, `-- --secret` for a session secret) |
 | `npm run deploy` | Build and `wrangler deploy` (the owner runs this; see [docs/DEPLOY.md](docs/DEPLOY.md)) |
 | `npm run cf-typegen` | Regenerate Worker binding types |

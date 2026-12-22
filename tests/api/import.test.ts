@@ -60,6 +60,29 @@ describe('history import', () => {
     expect(p.body.ok).toBe(false);
   });
 
+  it('a running student: import the paid past, then Bring back from the current cycle', async () => {
+    const c = await login('2026-12-21');
+    // Taught since March 2025 on the 5th of each month; every month up to November paid.
+    await c.json('POST', '/api/import/commit', { csv: `${HEADER}\nRafi,Class 7,Male,Mirpur,2025-03,2026-11,3000,,` });
+
+    const old = await c.json('GET', '/api/students');
+    const rafi = old.body.old.find((o: any) => o.name === 'Rafi');
+    expect(rafi).toMatchObject({ ended_on: '2026-11-30', last_salary: 3000 });
+
+    const back = await c.json('POST', `/api/students/${rafi.student_id}/readd`, { monthly_salary: 3000, start_date: '2026-12-05' });
+    expect(back.status).toBe(201);
+
+    // Running again in December with one unpaid cycle, no backfilled clutter, history on one student.
+    const month = await c.json('GET', '/api/months/2026-12');
+    expect(month.body.rows.find((r: any) => r.name === 'Rafi')).toMatchObject({ state: 'running' });
+    const unpaid = await c.json('GET', '/api/unpaid');
+    expect(unpaid.body.cycles.filter((x: any) => x.name === 'Rafi').map((x: any) => x.period_month)).toEqual(['2026-12']);
+    const detail = await c.json('GET', `/api/students/${rafi.student_id}`);
+    expect(detail.body.tuitions.map((t: any) => t.status)).toEqual(['active', 'ended']);
+    const life = await c.json('GET', '/api/lifetime');
+    expect(life.body.perStudent.find((p: any) => p.name === 'Rafi')?.total).toBe(21 * 3000);
+  });
+
   it('remove imported data deletes only imported records', async () => {
     const c = await login('2026-12-21');
     await addStudent(c, { name: 'Keeper', start_date: '2026-12-01' });

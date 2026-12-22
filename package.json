@@ -20,6 +20,7 @@
     "db:migrate:remote": "wrangler d1 migrations apply tracktuition --remote",
     "db:seed:local": "node scripts/seed-dev.mjs",
     "hash-password": "node scripts/hash-password.mjs",
+    "set-secrets": "node scripts/hash-password.mjs --upload",
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types worker/worker-configuration.d.ts"
   },
